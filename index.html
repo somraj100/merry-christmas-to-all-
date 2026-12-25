@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merry Christmas — An Immersive 3D Christmas Experience</title>
+  <meta name="description" content="Step into a magical 3D Christmas world. Explore beautiful winter landscapes, discover fascinating hidden Christmas history, and experience the magic of the season." />
+  <meta property="og:title" content="Merry Christmas — An Immersive 3D Christmas Experience" />
+  <meta property="og:description" content="A magical journey through the beauty, traditions, and forgotten history of Christmas." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/images/og-preview.jpg" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23071426'/%3E%3Cpath d='M32 8l6.2 17.8L56 32l-17.8 6.2L32 56l-6.2-17.8L8 32l17.8-6.2z' fill='%23D8B56D'/%3E%3C/svg%3E" />
+
+  <!-- Editorial & Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Custom Desktop Cursor -->
+  <div id="cursor-dot" class="cursor-dot" aria-hidden="true"></div>
+  <div id="cursor-ring" class="cursor-ring" aria-hidden="true"></div>
+
+  <!-- WebGL Canvas & Graceful Fallback -->
+  <canvas id="webgl-canvas" aria-label="Interactive 3D Christmas winter scene"></canvas>
+  <div id="webgl-fallback" class="webgl-fallback" aria-hidden="true"></div>
+  <div class="cinematic-vignette" aria-hidden="true"></div>
+
+  <!-- Scroll Progress Bar -->
+  <div class="scroll-progress-track" aria-hidden="true">
+    <div id="scroll-progress-fill" class="scroll-progress-fill"></div>
+  </div>
+
+  <!-- Top Minimal Wordmark -->
+  <header class="top-brand">
+    <span class="top-brand-star" aria-hidden="true">&#10022;</span>
+    <span class="top-brand-text">
+      <span class="top-brand-title">The Christmas Experience</span>
+      <span class="top-brand-dedication">A small gift from Somraj</span>
+    </span>
+  </header>
+
+  <!-- Right Vertical Chapter Rail -->
+  <nav class="chapter-rail" aria-label="Story chapters">
+    <button type="button" class="rail-btn active" data-target="hero" aria-label="Opening Scene">
+      <span class="rail-label">Opening</span>
+      <span class="rail-dot"></span>
+    </button>
+    <button type="button" class="rail-btn" data-target="chapter1" aria-label="Chapter 01: December 25">
+      <span class="rail-label">01 · Dec 25</span>
+      <span class="rail-dot"></span>
+    </button>
+    <button type="button" class="rail-btn" data-target="chapter2" aria-label="Chapter 02: The Tree">
+      <span class="rail-label">02 · The Tree</span>
+      <span class="rail-dot"></span>
+    </button>
+    <button type="button" class="rail-btn" data-target="chapter3" aria-label="Chapter 03: Saint Nicholas">
+      <span class="rail-label">03 · St. Nicholas</span>
+      <span class="rail-dot"></span>
+    </button>
+    <button type="button" class="rail-btn" data-target="chapter4" aria-label="Chapter 04: Silent Night">
+      <span class="rail-label">04 · Silent Night</span>
+      <span class="rail-dot"></span>
+    </button>
+    <button type="button" class="rail-btn" data-target="chapter5" aria-label="Chapter 05: Christmas Cards">
+      <span class="rail-label">05 · First Card</span>
+      <span class="rail-dot"></span>
+    </button>
+    <button type="button" class="rail-btn" data-target="chapter6" aria-label="Chapter 06: 1914 Truce">
+      <span class="rail-label">06 · 1914 Truce</span>
+      <span class="rail-dot"></span>
+    </button>
+    <button type="button" class="rail-btn" data-target="finale" aria-label="Finale">
+      <span class="rail-label">Finale</span>
+      <span class="rail-dot"></span>
+    </button>
+  </nav>
+
+  <!-- Subtle Ornament Click Hint -->
+  <div id="sparkle-hint" class="sparkle-hint">Click tree ornaments for a spark</div>
+
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
+    <div class="loader-star" aria-hidden="true">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M32 4L38.4 25.6L60 32L38.4 38.4L32 60L25.6 38.4L4 32L25.6 25.6L32 4Z" fill="#D8B56D"/>
+      </svg>
+    </div>
+    <p class="loader-text">Preparing a little Christmas magic...</p>
+    <div class="loader-bar-wrap">
+      <div id="loader-bar" class="loader-bar"></div>
+    </div>
+  </div>
+
+  <!-- Browser Autoplay Fallback / Entry Overlay -->
+  <div id="entry-overlay" class="entry-overlay" role="dialog" aria-modal="true" aria-labelledby="entry-title">
+    <p class="entry-eyebrow">A Little Christmas Magic Awaits</p>
+    <h2 id="entry-title" class="entry-title">Step Inside a Winter Night Through History</h2>
+    <p class="entry-sub">Put on your headphones or turn up your sound for an immersive 3D journey through the traditions and stories of Christmas.</p>
+    <button type="button" id="enter-btn" class="btn-luxury">
+      <span>Enter the Christmas Experience</span>
+      <span aria-hidden="true">&#10022;</span>
+    </button>
+    <button type="button" id="skip-audio-btn" class="btn-ghost">Continue without sound</button>
+  </div>
+
+  <!-- Floating Music Control Widget -->
+  <div id="audio-widget" class="audio-widget" role="region" aria-label="Background music controls">
+    <div class="eq-bars" aria-hidden="true">
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+    </div>
+    <span id="audio-label" class="audio-label">Music</span>
+    <button type="button" id="audio-play-btn" class="audio-btn" aria-label="Play music">
+      <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+    </button>
+    <button type="button" id="audio-mute-btn" class="audio-btn" aria-label="Mute music">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+    </button>
+  </div>
+
+  <!-- Scroll-Driven Editorial Narrative -->
+  <main class="experience-content">
+    <!-- OPENING SCENE -->
+    <section id="hero" class="scene-section hero-section" aria-label="Opening Christmas Greeting">
+      <div class="hero-greeting">
+        <p class="hero-eyebrow">A Winter Journey Through Time</p>
+        <h1 class="hero-title">MERRY CHRISTMAS</h1>
+        <p class="hero-subtitle">May your world be filled with warmth, wonder, love, and countless beautiful moments.</p>
+        <p class="hero-whisper">A little Christmas magic, just for you.</p>
+      </div>
+      <button type="button" id="scroll-cue-btn" class="scroll-cue" aria-label="Scroll to explore the magic">
+        <span class="scroll-cue-text">Scroll to explore the magic</span>
+        <span class="scroll-cue-arrow" aria-hidden="true"></span>
+      </button>
+    </section>
+
+    <!-- CHAPTER 01: WHY DECEMBER 25? -->
+    <section id="chapter1" class="scene-section chapter-section align-left">
+      <article class="chapter-card">
+        <div class="chapter-meta">
+          <span class="chapter-num">Chapter 01</span>
+          <span class="chapter-line" aria-hidden="true"></span>
+          <span class="chapter-year">Rome · 4th Century</span>
+        </div>
+        <h2 class="chapter-title">Why Do We Celebrate Christmas on December 25?</h2>
+        <p class="chapter-body">
+          The Bible never names a birth date for Jesus. The earliest surviving Roman record placing Christmas on December 25 appears in the illustrated almanac known as the <em>Chronograph of 354</em>, referencing a list of martyrs’ feasts that scholars date back to 336 AD.
+        </p>
+        <p class="chapter-body">
+          Fascinatingly, the very same book lists December 25—the traditional Roman winter solstice (<em>bruma</em>)—as <em>Dies Natalis Solis Invicti</em>, the “Birthday of the Unconquered Sun,” marked by thirty chariot races following Emperor Aurelian’s dedication of a Temple of the Sun in 274 AD.
+        </p>
+        <p class="chapter-note">
+          Historians still debate whether early Christians chose December 25 to transform the solstice festival, or arrived at the date independently by counting nine months from March 25.
+        </p>
+        <p class="chapter-source">Sources: Chronograph of 354 · Encyclopædia Britannica</p>
+      </article>
+    </section>
+
+    <!-- CHAPTER 02: THE CHRISTMAS TREE'S SURPRISING ORIGINS -->
+    <section id="chapter2" class="scene-section chapter-section align-right">
+      <article class="chapter-card">
+        <div class="chapter-meta">
+          <span class="chapter-num">Chapter 02</span>
+          <span class="chapter-line" aria-hidden="true"></span>
+          <span class="chapter-year">Europe · 1441–1848</span>
+        </div>
+        <h2 class="chapter-title">The Christmas Tree Wasn’t Always What You Know.</h2>
+        <p class="chapter-body">
+          No single inventor created the Christmas tree. In Tallinn, Estonia, the Brotherhood of Black Heads cites an archive record from 1441 paying musicians beside a public tree, while Sélestat in Alsace preserves a 1521 account book paying forest guards four schillings to protect fir trees on St. Thomas’s Day—though the entry itself never mentions Christmas.
+        </p>
+        <p class="chapter-body">
+          As the custom moved from guild halls into homes in the upper Rhineland, evergreens were dressed with apples, paper flowers, sweets, and later expensive wax candles.
+        </p>
+        <p class="chapter-note">
+          Contrary to popular belief, Prince Albert did not introduce the tree to Britain—Queen Charlotte had a decorated yew at Windsor on Christmas Eve 1800. It was an 1848 illustration of Victoria and Albert’s family tree that turned it into a household fashion.
+        </p>
+        <p class="chapter-source">Sources: Royal Collection Trust · Sélestat Municipal Archives</p>
+      </article>
+    </section>
+
+    <!-- CHAPTER 03: THE STORY OF SANTA CLAUS -->
+    <section id="chapter3" class="scene-section chapter-section align-left">
+      <article class="chapter-card">
+        <div class="chapter-meta">
+          <span class="chapter-num">Chapter 03</span>
+          <span class="chapter-line" aria-hidden="true"></span>
+          <span class="chapter-year">Myra · 4th Century</span>
+        </div>
+        <h2 class="chapter-title">Santa Claus Was Inspired by a Real Person.</h2>
+        <p class="chapter-body">
+          Long before chimneys and sleigh bells, there was Nicholas of Myra, a fourth-century Greek Christian bishop in Lycia (near modern Demre, Turkey). His own writings are lost and no contemporary chroniclers recorded his daily life, so separating history from legend requires care.
+        </p>
+        <p class="chapter-body">
+          What endured was an extraordinary reputation for quiet generosity—most famously the legend of his secretly tossing gold dowries to save three impoverished sisters. His feast day is still marked on December 6 in Western churches and December 19 in many Eastern traditions.
+        </p>
+        <p class="chapter-note">
+          In the Netherlands, devotion to the saint survived the Reformation as <em>Sinterklaas</em>. Carried across the Atlantic, his name and folklore blended with British Father Christmas to shape the modern Santa Claus.
+        </p>
+        <p class="chapter-source">Sources: Encyclopædia Britannica · St. Nicholas Center Archives</p>
+      </article>
+    </section>
+
+    <!-- CHAPTER 04: SILENT NIGHT -->
+    <section id="chapter4" class="scene-section chapter-section align-right">
+      <article class="chapter-card">
+        <div class="chapter-meta">
+          <span class="chapter-num">Chapter 04</span>
+          <span class="chapter-line" aria-hidden="true"></span>
+          <span class="chapter-year">Austria · 1818</span>
+        </div>
+        <h2 class="chapter-title">The Story Behind Silent Night.</h2>
+        <p class="chapter-body">
+          <em>Stille Nacht, heilige Nacht</em> began as a six-verse poem written in 1816 by young Austrian priest Joseph Mohr while serving in Mariapfarr, a region scarred by wartime upheaval. Two years later, on December 24, 1818, he asked schoolmaster and organist Franz Xaver Gruber to compose a melody for two voices, choir, and guitar.
+        </p>
+        <p class="chapter-body">
+          That evening, at St. Nicholas Church in Oberndorf near Salzburg, Mohr sang tenor and played the guitar while Gruber sang bass—premiering Gruber’s lilting 6/8 tune for local river workers and boat builders.
+        </p>
+        <p class="chapter-note">
+          The beloved tale of hungry mice chewing the organ bellows appeared more than a century later in a 1930s story—Gruber’s own written account never mentions a broken organ. Translated by John Freeman Young in 1859, the carol now echoes in roughly 300 languages.
+        </p>
+        <p class="chapter-source">Sources: Stille Nacht Gesellschaft · UNESCO Intangible Cultural Heritage (2011)</p>
+      </article>
+    </section>
+
+    <!-- CHAPTER 05: THE CHRISTMAS CARD REVOLUTION -->
+    <section id="chapter5" class="scene-section chapter-section align-left">
+      <article class="chapter-card">
+        <div class="chapter-meta">
+          <span class="chapter-num">Chapter 05</span>
+          <span class="chapter-line" aria-hidden="true"></span>
+          <span class="chapter-year">London · 1843</span>
+        </div>
+        <h2 class="chapter-title">Who Started Sending Christmas Cards?</h2>
+        <p class="chapter-body">
+          The world’s first commercially produced Christmas card began as a practical time-saver. In December 1843, busy British civil servant Henry Cole—later the first director of the Victoria and Albert Museum—asked his artist friend John Callcott Horsley to design a card he could sign instead of writing dozens of seasonal letters.
+        </p>
+        <p class="chapter-body">
+          Printed in a run of 1,000 lithographed, hand-colored copies, the card paired a family Christmas toast with scenes of charity. Cole sold the extra cards for one shilling each under the pseudonym “Felix Summerly.”
+        </p>
+        <p class="chapter-note">
+          At one shilling apiece, the first batch was actually too pricey to catch on—it wasn’t until cheaper printing and Britain’s Half Penny Post (1894) arrived that sending Christmas cards became a global habit.
+        </p>
+        <p class="chapter-source">Sources: Victoria and Albert Museum · The Postal Museum</p>
+      </article>
+    </section>
+
+    <!-- CHAPTER 06: THE CHRISTMAS TRUCE OF 1914 -->
+    <section id="chapter6" class="scene-section chapter-section align-right">
+      <article class="chapter-card truce-card">
+        <div class="chapter-meta">
+          <span class="chapter-num">Chapter 06</span>
+          <span class="chapter-line" aria-hidden="true"></span>
+          <span class="chapter-year">Western Front · 1914</span>
+        </div>
+        <h2 class="chapter-title">The Christmas Truce of 1914.</h2>
+        <p class="chapter-body">
+          On Christmas Eve and Christmas Day 1914, in scattered sectors around Ypres, Ploegsteert, and neighboring lines of the Western Front, artillery fell quiet. Carols floated across the frozen mud of No Man’s Land, followed by soldiers cautiously stepping into the open to shake hands, share cigarettes and food, and recover and bury the dead who lay between the trenches.
+        </p>
+        <p class="chapter-body">
+          History does not support a single grand, organized England-versus-Germany match—rather, multiple contemporary accounts record smaller, improvised football kickabouts amid the ceasefire.
+        </p>
+        <p class="chapter-note">
+          The truces were uneven and fragile: fighting continued in other sectors, senior commanders forbade fraternization, and by 1915 far greater losses made any similar pause impossible. Yet for one winter night, soldiers recognized each other simply as human beings.
+        </p>
+        <p class="chapter-source">Sources: Imperial War Museums · In Flanders Fields records</p>
+      </article>
+    </section>
+
+    <!-- FINAL HEARTWARMING SCENE -->
+    <section id="finale" class="scene-section finale-section" aria-label="Closing Christmas Message">
+      <div class="finale-inner">
+        <h2 class="finale-lead">THE MAGIC OF CHRISTMAS IS MORE THAN A DATE.</h2>
+        <p class="finale-body">
+          It lives in the moments we share, the kindness we give, and the memories we create.
+        </p>
+        <p class="finale-merry">MERRY CHRISTMAS!</p>
+        <p class="finale-wish">May the magic stay with you, today and always.</p>
+        <button type="button" id="replay-btn" class="btn-luxury">
+          <span>Experience the Magic Again</span>
+          <span aria-hidden="true">&#8634;</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Discreet Historical Sources Footer -->
+  <footer class="sources-section" id="sources">
+    <div class="sources-inner">
+      <h2 class="sources-heading">Historical Sources &amp; Further Reading</h2>
+      <div class="sources-grid">
+        <div class="source-item">
+          <strong>01 · December 25 &amp; Sol Invictus</strong>
+          Chronograph of 354 &amp; Roman winter solstice scholarship via <a href="https://en.wikipedia.org/wiki/Sol_Invictus" target="_blank" rel="noopener noreferrer">Sol Invictus — Overview</a>.
+        </div>
+        <div class="source-item">
+          <strong>02 · Early Christmas Trees</strong>
+          Tallinn (1441), Sélestat (1521), Windsor (1800) &amp; 1848 illustration via <a href="https://en.wikipedia.org/wiki/Christmas_tree" target="_blank" rel="noopener noreferrer">Christmas Tree History</a>.
+        </div>
+        <div class="source-item">
+          <strong>03 · Saint Nicholas of Myra</strong>
+          Biography, feast dates, and evolution into Santa Claus via <a href="https://www.britannica.com/biography/Saint-Nicholas" target="_blank" rel="noopener noreferrer">Encyclopædia Britannica</a>.
+        </div>
+        <div class="source-item">
+          <strong>04 · Silent Night (1818)</strong>
+          Mohr’s 1816 poem and Gruber’s 1818 melody documented by <a href="https://www.stillenacht.at/en/history-of-the-song" target="_blank" rel="noopener noreferrer">Stille Nacht Gesellschaft</a>.
+        </div>
+        <div class="source-item">
+          <strong>05 · The First Christmas Card (1843)</strong>
+          Henry Cole &amp; John Callcott Horsley archives at the <a href="https://www.vam.ac.uk/articles/the-first-christmas-card" target="_blank" rel="noopener noreferrer">Victoria and Albert Museum</a> and <a href="https://www.postalmuseum.org/collections/first-christmas-card/" target="_blank" rel="noopener noreferrer">The Postal Museum</a>.
+        </div>
+        <div class="source-item">
+          <strong>06 · The Christmas Truce (1914)</strong>
+          Documented ceasefires, burials, and informal football records via <a href="https://en.wikipedia.org/wiki/Christmas_truce" target="_blank" rel="noopener noreferrer">Christmas Truce Archive</a>.
+        </div>
+      </div>
+      <div class="sources-credit">
+        <span>The Christmas Experience — Crafted with Three.js, WebGL &amp; GSAP ScrollTrigger</span>
+        <span>Wishing you peace, warmth, and joy this season.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Libraries (Exact query-free CDN versions) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <!-- App Modules -->
+  <script src="js/audio.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/interactions.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
